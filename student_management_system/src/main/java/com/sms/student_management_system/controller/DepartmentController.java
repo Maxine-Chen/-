@@ -1,0 +1,24 @@
+package com.sms.student_management_system.controller;
+
+import com.sms.student_management_system.entity.Department;
+import com.sms.student_management_system.service.DepartmentService;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/departments")
+public class DepartmentController {
+    private final DepartmentService svc;
+    public DepartmentController(DepartmentService svc){ this.svc = svc; }
+
+    @GetMapping
+    public List<Department> list(){ return svc.listAll(); }
+    @PostMapping
+    public Department create(@RequestBody Department d){ return svc.save(d); }
+    @PutMapping("/{id}")
+    public Department update(@PathVariable Integer id, @RequestBody Department d){ d.setId(id); return svc.save(d); }
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Integer id){ svc.delete(id); }
+}
+
