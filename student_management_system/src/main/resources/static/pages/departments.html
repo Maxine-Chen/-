@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>学院管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="p-4">
+<h3>学院信息管理</h3>
+
+<button id="btnAdd" class="btn btn-primary mb-3 admin-only">新增学院</button>
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+    <tr>
+        <th>ID</th>
+        <th>学院编号</th>
+        <th>学院名称</th>
+        <th>操作</th>
+    </tr>
+    </thead>
+    <tbody id="deptBody"></tbody>
+</table>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/departments.js"></script>
+
+<script>
+    loadDepartments();
+    applyRoleVisibility();     // 权限控制
+    document.getElementById("btnAdd").onclick = openDeptCreate;
+</script>
+
+</body>
+</html>

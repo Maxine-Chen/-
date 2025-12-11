@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录测试</title>
+</head>
+<body>
+    <h1>登录功能测试</h1>
+    <button id="testBtn">测试按钮</button>
+    <div id="output"></div>
+
+    <script>
+        console.log('Script loaded');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded');
+
+            const btn = document.getElementById('testBtn');
+            if (btn) {
+                console.log('Button found');
+                btn.addEventListener('click', function() {
+                    console.log('Button clicked');
+                    document.getElementById('output').textContent = '按钮被点击了！时间: ' + new Date().toLocaleTimeString();
+                });
+            } else {
+                console.error('Button not found');
+            }
+        });
+    </script>
+</body>
+</html>
+
