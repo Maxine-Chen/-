@@ -33,8 +33,21 @@ public class StudentController {
     @PutMapping("/{id}")
     public ResponseEntity<Student> update(@PathVariable Integer id, @RequestBody Student s) {
         return svc.getById(id).map(existing -> {
-            s.setId(existing.getId());
-            return ResponseEntity.ok(svc.save(s));
+            Student updated = new Student();
+            updated.setId(id);
+            updated.setStudentNo(s.getStudentNo());
+            updated.setStudentName(s.getStudentName());
+            updated.setGender(s.getGender());
+            updated.setStatus(s.getStatus());
+            updated.setEthnicity(s.getEthnicity());
+            updated.setDob(s.getDob());
+            updated.setIdCard(s.getIdCard());
+            updated.setPhone(s.getPhone());
+            updated.setEmail(s.getEmail());
+            updated.setAddress(s.getAddress());
+            updated.setClassId(s.getClassId());
+            updated.setEnrollmentYear(s.getEnrollmentYear());
+            return ResponseEntity.ok(svc.save(updated));
         }).orElse(ResponseEntity.notFound().build());
     }
 
