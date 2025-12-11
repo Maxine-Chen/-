@@ -9,12 +9,12 @@ async function loadClasses() {
         body.innerHTML += `
         <tr>
             <td>${c.id}</td>
-            <td>${c.classNo}</td>
+            <td>${c.classCode}</td>
             <td>${c.className}</td>
             <td>${c.majorName}</td>
             <td>
                 <button class="btn btn-sm btn-info admin-only"
-                    onclick="editClass(${c.id}, '${c.classNo}', '${c.className}', '${c.majorId}')">编辑</button>
+                    onclick="editClass(${c.id}, '${c.classCode}', '${c.className}', '${c.majorId}')">编辑</button>
                 <button class="btn btn-sm btn-danger admin-only" onclick="deleteClass(${c.id})">删除</button>
             </td>
         </tr>`;
@@ -22,30 +22,30 @@ async function loadClasses() {
 }
 
 function openClassCreate() {
-    const classNo = prompt("班级编号：");
+    const classCode = prompt("班级编号：");
     const className = prompt("班级名称：");
     const majorId = prompt("所属专业 ID：");
 
-    if (!classNo || !className || !majorId) return;
+    if (!classCode || !className || !majorId) return;
 
     fetch(`${API}/classes`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({classNo, className, majorId})
+        body: JSON.stringify({classCode, className, majorId})
     }).then(loadClasses);
 }
 
-function editClass(id, oldNo, oldName, oldMajor) {
-    const classNo = prompt("班级编号：", oldNo);
+function editClass(id, oldCode, oldName, oldMajor) {
+    const classCode = prompt("班级编号：", oldCode);
     const className = prompt("班级名称：", oldName);
     const majorId = prompt("所属专业 ID：", oldMajor);
 
-    if (!classNo || !className || !majorId) return;
+    if (!classCode || !className || !majorId) return;
 
     fetch(`${API}/classes/${id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({classNo, className, majorId})
+        body: JSON.stringify({classCode, className, majorId})
     }).then(loadClasses);
 }
 

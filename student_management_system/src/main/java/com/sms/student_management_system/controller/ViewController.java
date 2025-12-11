@@ -11,10 +11,21 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/view")
 public class ViewController {
+
     private final ViewService svc;
-    public ViewController(ViewService svc){ this.svc = svc; }
+
+    public ViewController(ViewService svc){
+        this.svc = svc;
+    }
 
     @GetMapping("/students")
-    public List<ViewStudentInfo> list() { return svc.listAll(); }
-}
+    public List<ViewStudentInfo> list() {
+        return svc.listAll();
+    }
 
+    // ********* 新增：按学号查询 *********
+    @GetMapping("/student")
+    public ViewStudentInfo getBySno(String sno) {
+        return svc.findBySno(sno);
+    }
+}
