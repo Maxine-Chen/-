@@ -24,16 +24,9 @@ public class MajorController {
     @PostMapping
     public Major create(@RequestBody Major m){ return svc.save(m); }
     @PutMapping("/{id}")
-    public ResponseEntity<Major> update(@PathVariable Integer id, @RequestBody Major m) {
-        return svc.getById(id).map(existing -> {
-            Major updated = new Major();
-            updated.setId(id);
-            updated.setMajorCode(m.getMajorCode());
-            updated.setMajorName(m.getMajorName());
-            updated.setDeptId(m.getDeptId());
-            updated.setMajorDescription(m.getMajorDescription());
-            return ResponseEntity.ok(svc.save(updated));
-        }).orElse(ResponseEntity.notFound().build());
+    public Major update(@PathVariable Integer id, @RequestBody Major m) {
+        m.setId(id);
+        return svc.save(m);
     }
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Integer id){ svc.delete(id); }

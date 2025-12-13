@@ -24,20 +24,11 @@ public class ClassController {
     @PostMapping
     public ClassInfo create(@RequestBody ClassInfo c){ return svc.save(c); }
     @PutMapping("/{id}")
-    public ResponseEntity<ClassInfo> update(@PathVariable Integer id, @RequestBody ClassInfo c) {
-        return svc.getById(id).map(existing -> {
-            ClassInfo updated = new ClassInfo();
-            updated.setId(id);
-            updated.setClassCode(c.getClassCode());
-            updated.setClassName(c.getClassName());
-            updated.setMajorId(c.getMajorId());
-            updated.setGradeYear(c.getGradeYear());
-            updated.setCounselor(c.getCounselor());
-            updated.setStudentCount(c.getStudentCount());
-            updated.setClassDescription(c.getClassDescription());
-            return ResponseEntity.ok(svc.save(updated));
-        }).orElse(ResponseEntity.notFound().build());
+    public ClassInfo update(@PathVariable Integer id, @RequestBody ClassInfo c) {
+        c.setId(id);
+        return svc.save(c);
     }
+
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Integer id){ svc.delete(id); }
 }

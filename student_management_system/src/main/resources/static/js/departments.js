@@ -8,11 +8,11 @@ async function loadDepartments() {
     data.forEach(d => {
         body.innerHTML += `
         <tr>
-            <td>${d.id}</td>
-            <td>${d.deptNo}</td>
-            <td>${d.deptName}</td>
+            <td>${d.id || ''}</td>
+            <td>${d.deptCode || ''}</td>
+            <td>${d.deptName || ''}</td>
             <td>
-                <button class="btn btn-sm btn-info admin-only" onclick="editDept(${d.id}, '${d.deptNo}', '${d.deptName}')">编辑</button>
+                <button class="btn btn-sm btn-info admin-only" onclick="editDept(${d.id}, '${(d.deptCode || '').replace(/'/g, '\\\'\')}', '${(d.deptName || '').replace(/'/g, '\\\'\'')}')">编辑</button>
                 <button class="btn btn-sm btn-danger admin-only" onclick="deleteDept(${d.id})">删除</button>
             </td>
         </tr>`;
@@ -20,26 +20,26 @@ async function loadDepartments() {
 }
 
 function openDeptCreate() {
-    const deptNo = prompt("学院编号：");
+    const deptCode = prompt("学院编号：");
     const deptName = prompt("学院名称：");
-    if (!deptNo || !deptName) return;
+    if (!deptCode || !deptName) return;
 
     fetch(`${API}/departments`, {
         method: "POST",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({deptNo, deptName})
+        body: JSON.stringify({deptCode, deptName})
     }).then(loadDepartments);
 }
 
-function editDept(id, deptNoOld, deptNameOld) {
-    const deptNo = prompt("学院编号：", deptNoOld);
+function editDept(id, deptCodeOld, deptNameOld) {
+    const deptCode = prompt("学院编号：", deptCodeOld);
     const deptName = prompt("学院名称：", deptNameOld);
-    if (!deptNo || !deptName) return;
+    if (!deptCode || !deptName) return;
 
     fetch(`${API}/departments/${id}`, {
         method: "PUT",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({deptNo, deptName})
+        body: JSON.stringify({deptCode, deptName})
     }).then(loadDepartments);
 }
 

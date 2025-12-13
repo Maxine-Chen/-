@@ -21,3 +21,21 @@ function login() {
         window.location.href = "main.html";
     }
 }
+
+function applyRoleVisibility() {
+    const role = localStorage.getItem("role");
+    if (role !== "admin") {
+        document.querySelectorAll(".admin-only").forEach(element => {
+            element.style.display = "none";
+        });
+    }
+}
+
+function checkAuth() {
+    const role = localStorage.getItem("role");
+    if (!role) {
+        window.location.href = "../login.html";
+        return false;
+    }
+    return true;
+}

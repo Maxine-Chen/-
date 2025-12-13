@@ -8,13 +8,13 @@ async function loadMajors() {
     data.forEach(m => {
         body.innerHTML += `
         <tr>
-            <td>${m.id}</td>
-            <td>${m.majorCode}</td>
-            <td>${m.majorName}</td>
-            <td>${m.deptName}</td>
+            <td>${m.id || ''}</td>
+            <td>${m.majorCode || ''}</td>
+            <td>${m.majorName || ''}</td>
+            <td>${m.deptName || ''}</td>
             <td>
                 <button class="btn btn-sm btn-info admin-only"
-                        onclick="editMajor(${m.id}, '${m.majorCode}', '${m.majorName}', '${m.deptId}')">
+                        onclick="editMajor(${m.id}, '${(m.majorCode || '').replace(/'/g, '\\\'\')}', '${(m.majorName || '').replace(/'/g, '\\\'\')}', ${m.deptId || 0})">
                     编辑
                 </button>
                 <button class="btn btn-sm btn-danger admin-only" onclick="deleteMajor(${m.id})">删除</button>

@@ -24,16 +24,11 @@ public class DepartmentController {
     @PostMapping
     public Department create(@RequestBody Department d){ return svc.save(d); }
     @PutMapping("/{id}")
-    public ResponseEntity<Department> update(@PathVariable Integer id, @RequestBody Department d) {
-        return svc.getById(id).map(existing -> {
-            Department updated = new Department();
-            updated.setId(id);
-            updated.setDeptCode(d.getDeptCode());
-            updated.setDeptName(d.getDeptName());
-            updated.setDeptDescription(d.getDeptDescription());
-            return ResponseEntity.ok(svc.save(updated));
-        }).orElse(ResponseEntity.notFound().build());
+     public Department update(@PathVariable Integer id, @RequestBody Department d) {
+        d.setId(id);
+        return svc.save(d);
     }
+
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Integer id){ svc.delete(id); }
 }

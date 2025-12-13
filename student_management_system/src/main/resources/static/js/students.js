@@ -33,10 +33,11 @@ function openEditStudent(id) {
     window.editStudentId = id;
 
     // 获取当前学生信息
-    fetch(`/api/students/${id}`)
+    fetch(`${API}/students/${id}`)
         .then(res => res.json())
         .then(s => {
-            document.getElementById("editName").value = s.studentName;
+            window.currentStudent = s; // 保存完整学生信息
+            document.getElementById("editName").value = s.studentName || "";
             document.getElementById("editPhone").value = s.phone || "";
             document.getElementById("editEmail").value = s.email || "";
         });
@@ -46,16 +47,28 @@ function openEditStudent(id) {
 
 function submitEditStudent() {
     const id = window.editStudentId;
+    const currentStudent = window.currentStudent;
 
+    // 保留所有现有字段，只更新编辑的字段
     const body = {
+        ...currentStudent,
         studentName: document.getElementById("editName").value,
         phone: document.getElementById("editPhone").value,
         email: document.getElementById("editEmail").value
     };
 
-    fetch(`/api/students/${id}`, {
+    fetch(`${API}/students/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
-    }).then(() => location.reload());
+    }).then(response => {
+        if (response.ok) {
+            location.reload();
+        } else {
+            alert('更新失败');
+        }
+    }).catch(error => {
+        console.error('Error:', error);
+        alert('更新出错');
+    });
 }

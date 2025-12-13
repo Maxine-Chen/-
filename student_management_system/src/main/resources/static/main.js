@@ -65,32 +65,16 @@ function login() {
 }
 
 function afterLogin() {
-    try {
-        console.log('[afterLogin] starting, currentUser =', currentUser);
-        // 显示导航栏
-        const nav = document.getElementById('nav');
-        if (nav) {
-            nav.style.display = 'block';
-        }
-        // 管理员显示所有菜单
-        if (currentUser && currentUser.type === 'admin') {
-            ['nav-student','nav-dept','nav-major','nav-class','nav-rp'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.style.display = '';
-            });
-        }
-        // 强制切到首页
-        console.log('[afterLogin] switching to homePage');
-        showPage('homePage');
-        // 更新 hash（不依赖其回调结果）
-        if (location.hash !== '#home') {
-            location.hash = '#home';
-        }
-        console.log('[afterLogin] done');
-    } catch (e) {
-        console.error('[afterLogin] error:', e);
-        alert('登录后跳转失败：' + (e && e.message ? e.message : e));
+    document.getElementById('nav').style.display = 'block';
+    if (currentUser.type === 'admin') {
+        document.getElementById('nav-student').style.display = '';
+        document.getElementById('nav-dept').style.display = '';
+        document.getElementById('nav-major').style.display = '';
+        document.getElementById('nav-class').style.display = '';
+        document.getElementById('nav-rp').style.display = '';
     }
+    showPage('homePage');
+    location.hash = '#home';
 }
 
 function logout() {
@@ -145,8 +129,8 @@ async function loadStudents() {
                 <td>${s.studentName || ''}</td>
                 <td>${s.gender || ''}</td>
                 <td>${s.classId || ''}</td>
-                <td>
-                    <div class="btn-group">
+                <td>${s.phone || ''}</td>
+                <td>${s.address || ''}</td>
                         <button class="btn-sm" onclick="editStudent(${s.id})">编辑</button>
                         <button class="btn-sm btn-danger" onclick="deleteStudent(${s.id})">删除</button>
                     </div>
@@ -171,8 +155,8 @@ function editStudent(id) {
                 document.getElementById('stuClassId').value = s.classId || '';
                 document.getElementById('studentModalTitle').textContent = '编辑学生';
                 openModal('studentModal');
-            })
-            .catch(e => alert('加载学生信息失败：' + e.message));
+                document.getElementById('stuPhone').value = s.phone || '';
+                document.getElementById('stuAddress').value = s.address || '';
     } else {
         document.getElementById('stuId').value = '';
         document.getElementById('stuNo').value = '';
@@ -183,8 +167,8 @@ function editStudent(id) {
         openModal('studentModal');
     }
 }
-
-function saveStudent() {
+        document.getElementById('stuPhone').value = '';
+        document.getElementById('stuAddress').value = '';
     const id = document.getElementById('stuId').value;
     const data = {
         studentNo: document.getElementById('stuNo').value,
@@ -196,9 +180,9 @@ function saveStudent() {
     if (!data.studentNo || !data.studentName) {
         alert('请填写必要信息');
         return;
-    }
-
-    const url = id ? `${API_BASE}/students/${id}` : `${API_BASE}/students`;
+        classId: parseInt(document.getElementById('stuClassId').value) || null,
+        phone: document.getElementById('stuPhone').value,
+        address: document.getElementById('stuAddress').value
     const method = id ? 'PUT' : 'POST';
 
     fetch(url, {
@@ -504,57 +488,57 @@ async function loadRP() {
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${r.studentId || ''}</td>
-                <td>${r.rpType || ''}</td>
-                <td>${r.title || ''}</td>
-                <td>${r.reason || ''}</td>
-                <td>${r.date || ''}</td>
-                <td>
-                    <div class="btn-group">
-                        <button class="btn-sm" onclick="editRP(${r.id})">编辑</button>
-                        <button class="btn-sm btn-danger" onclick="deleteRP(${r.id})">删除</button>
-                    </div>
-                </td>
-            `;
-            tbody.appendChild(tr);
+        const [rpRes, studentsRes] = await Promise.all([
+            fetch(`${API_BASE}/rp`),
+            fetch(`${API_BASE}/students`)
+        ]);
+        const rpData = await rpRes.json();
+        const studentsData = await studentsRes.json();
+
+        // 创建学生映射表
+        const studentMap = {};
+        studentsData.forEach(s => {
+            studentMap[s.id] = s;
         });
+
+        // 分离奖励和惩罚数据
+        const rewards = rpData.filter(r => r.rpType === '奖励');
+        const punishments = rpData.filter(r => r.rpType === '惩罚');
+
+        loadRPTable('rewardTableBody', rewards, studentMap);
+        loadRPTable('punishmentTableBody', punishments, studentMap);
     } catch (e) {
         alert('加载奖惩信息失败：' + e.message);
     }
 }
 
-function editRP(id) {
-    if (id) {
-        fetch(`${API_BASE}/rp/${id}`)
-            .then(r => r.json())
-            .then(rp => {
-                document.getElementById('rpId').value = rp.id || '';
-                document.getElementById('rpStudentId').value = rp.studentId || '';
-                document.getElementById('rpType').value = rp.rpType || '';
-                document.getElementById('rpTitle').value = rp.title || '';
-                document.getElementById('rpReason').value = rp.reason || '';
-                document.getElementById('rpDate').value = rp.date || '';
-                openModal('rpModal');
-            })
-            .catch(e => alert('加载奖惩信息失败：' + e.message));
-    } else {
-        document.getElementById('rpId').value = '';
-        document.getElementById('rpStudentId').value = '';
-        document.getElementById('rpType').value = '';
-        document.getElementById('rpTitle').value = '';
-        document.getElementById('rpReason').value = '';
-        document.getElementById('rpDate').value = '';
-        openModal('rpModal');
-    }
-}
+function loadRPTable(tableBodyId, data, studentMap) {
+    const tbody = document.getElementById(tableBodyId);
+    if (!tbody) return;
 
-function saveRP() {
-    const id = document.getElementById('rpId').value;
-    const data = {
-        studentId: parseInt(document.getElementById('rpStudentId').value) || null,
-        rpType: document.getElementById('rpType').value,
+    tbody.innerHTML = '';
+    data.forEach(r => {
+        const student = studentMap[r.studentId] || {};
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${student.studentNo || ''}</td>
+            <td>${student.studentName || ''}</td>
+            <td>${r.rpType || ''}</td>
+            <td>${r.title || ''}</td>
+            <td>${r.reason || ''}</td>
+            <td>${r.date || ''}</td>
+            <td>
+                <div class="btn-group">
+                    <button class="btn-sm" onclick="editRP(${r.id})">编辑</button>
+                    <button class="btn-sm btn-danger" onclick="deleteRP(${r.id})">删除</button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
         title: document.getElementById('rpTitle').value,
         reason: document.getElementById('rpReason').value,
-        date: document.getElementById('rpDate').value
+function editRP(id, defaultType) {
     };
 
     if (!data.studentId || !data.rpType || !data.date) {
@@ -571,7 +555,7 @@ function saveRP() {
         body: JSON.stringify(data)
     })
     .then(r => r.json())
-    .then(() => {
+        document.getElementById('rpType').value = defaultType || '';
         closeModal('rpModal');
         loadRP();
         alert('保存成功');
@@ -742,3 +726,5 @@ document.addEventListener('DOMContentLoaded', () => {
     // 初始化登录表单显示
     toggleLoginForm();
 });
+
+

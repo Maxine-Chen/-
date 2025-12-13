@@ -8,13 +8,13 @@ async function loadClasses() {
     data.forEach(c => {
         body.innerHTML += `
         <tr>
-            <td>${c.id}</td>
-            <td>${c.classCode}</td>
-            <td>${c.className}</td>
-            <td>${c.majorName}</td>
+            <td>${c.id || ''}</td>
+            <td>${c.classCode || ''}</td>
+            <td>${c.className || ''}</td>
+            <td>${c.majorName || ''}</td>
             <td>
                 <button class="btn btn-sm btn-info admin-only"
-                    onclick="editClass(${c.id}, '${c.classCode}', '${c.className}', '${c.majorId}')">编辑</button>
+                    onclick="editClass(${c.id}, '${(c.classCode || '').replace(/'/g, '\\\'\')}', '${(c.className || '').replace(/'/g, '\\\'\')}', ${c.majorId || 0})">编辑</button>
                 <button class="btn btn-sm btn-danger admin-only" onclick="deleteClass(${c.id})">删除</button>
             </td>
         </tr>`;
