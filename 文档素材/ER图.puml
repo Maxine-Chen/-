@@ -1,0 +1,160 @@
+@startuml 高校学籍管理系统整体架构图（纵向布局）
+
+title 高校学籍管理系统整体架构\n
+
+skinparam componentStyle rectangle
+skinparam backgroundColor #F5F5F5
+skinparam ArrowColor #333
+skinparam Linetype ortho
+skinparam packageBackgroundColor<<UI>> #E8F4F8
+skinparam packageBackgroundColor<<CTL>> #F0E8F8
+skinparam packageBackgroundColor<<SRV>> #F8F0E8
+skinparam packageBackgroundColor<<REP>> #F0F8E8
+skinparam packageBackgroundColor<<DOM>> #F8E8F0
+skinparam packageBackgroundColor<<DB>> #E8E8E8
+top to bottom direction
+
+' 1. 表现层 (UI)
+package "表现层 (Presentation Layer)" <<UI>> {
+  component [前端界面\n] as Frontend
+  component [REST API / HTTP] as HTTP
+}
+
+Frontend --> HTTP : 发送请求\n接收响应
+
+' 2. 控制层 (Controller)
+package "控制层 (Controller Layer)" <<CTL>> {
+  component [StudentController] as SC
+  component [DepartmentController] as DC
+  component [MajorController] as MC
+  component [ClassController] as CC
+  component [CourseController] as CsC
+  component [GradeController] as GC
+  component [RewardPunishmentController] as RPC
+  component [ViewController] as VC
+  component [TranscriptController] as TC
+}
+
+HTTP --> SC : 路由分发
+HTTP --> DC
+HTTP --> MC
+HTTP --> CC
+HTTP --> CsC
+HTTP --> GC
+HTTP --> RPC
+HTTP --> VC
+HTTP --> TC
+
+' 3. 业务逻辑层 (Service)
+package "业务逻辑层 (Service Layer)" <<SRV>> {
+  component [StudentService] as SS
+  component [DepartmentService] as DS
+  component [MajorService] as MS
+  component [ClassService] as CS
+  component [CourseService] as CsS
+  component [GradeService] as GS
+  component [RewardPunishmentService] as RPS
+  component [TranscriptService] as TS
+}
+
+SC --> SS : 调用
+DC --> DS
+MC --> MS
+CC --> CS
+CsC --> CsS
+GC --> GS
+RPC --> RPS
+VC --> SS : 调用\n(视图数据)
+TC --> TS : 调用
+
+' 4. 数据持久层 (Repository)
+package "数据持久层 (Repository Layer)" <<REP>> {
+  component [StudentRepository] as SR
+  component [DepartmentRepository] as DR
+  component [MajorRepository] as MR
+  component [ClassRepository] as CR
+  component [CourseRepository] as CsR
+  component [GradeRepository] as GR
+  component [RewardPunishmentRepository] as RPR
+  component [ViewStudentInfoRepository] as VIR
+  component [TranscriptRepository] as TR
+}
+
+SS --> SR : 调用
+DS --> DR
+MS --> MR
+CS --> CR
+CsS --> CsR
+GS --> GR
+RPS --> RPR
+TS --> TR
+TS --> GR : 调用
+TS --> SR : 调用
+TS --> CsR : 调用
+
+' 5. 领域模型层 (Domain Model)
+package "领域模型层 (Domain Layer)" <<DOM>> {
+  component [Student] as SE
+  component [Department] as DE
+  component [Major] as ME
+  component [ClassInfo] as CE
+  component [Course] as CsE
+  component [Grade] as GE
+  component [RewardPunishment] as RPE
+  component [ViewStudentInfo] as VE
+  component [TranscriptResult] as TE
+}
+
+SR --> SE : 映射
+DR --> DE
+MR --> ME
+CR --> CE
+CsR --> CsE
+GR --> GE
+RPR --> RPE
+VIR --> VE
+TR --> TE
+
+' 6. 数据库层 (Database)
+package "数据库 (Database)" <<DB>> {
+  component [MySQL] as DB
+  component [student_management_system031] as Schema
+  component [v_student_info031 (视图)] as View
+  component [sp_student_transcript031 (存储过程)] as SP
+}
+
+SE --> DB : 持久化/查询
+DE --> DB
+ME --> DB
+CE --> DB
+CsE --> DB
+GE --> DB
+RPE --> DB
+VE --> View : 基于视图查询
+TE --> SP : 基于存储过程查询
+DB --> Schema
+Schema --> View
+Schema --> SP
+
+' 7. 应用配置
+component [StudentManagementSystemApplication] as App
+
+App ..> SC
+App ..> DC
+App ..> MC
+App ..> CC
+App ..> CsC
+App ..> GC
+App ..> RPC
+App ..> VC
+App ..> TC
+App ..> SS
+App ..> DS
+App ..> MS
+App ..> CS
+App ..> CsS
+App ..> GS
+App ..> RPS
+App ..> TS
+
+@enduml
